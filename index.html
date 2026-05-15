@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Recettes">
+<meta name="theme-color" content="#F472B6">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<title>Recettes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --pink:#F472B6;--pink-d:#BE185D;--pink-l:#FCE7F3;
+  --teal:#2DD4BF;--teal-d:#0F766E;--teal-l:#CCFBF1;
+  --coral:#FB7185;--coral-d:#BE123C;
+  --purple:#A78BFA;--purple-d:#5B21B6;--purple-l:#EDE9FE;
+  --bg:#FFF8FC;--card:#FFFFFF;--text:#1E1B2E;--muted:#9B8FAE;
+  --border:#EEE6F4;--radius:18px;--radius-sm:12px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);overflow:hidden}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:calc(var(--safe-top) + 12px) 20px 0;background:var(--bg);}
+.nav-inner{display:flex;gap:6px;padding-bottom:10px;border-bottom:1.5px solid var(--border);}
+.nav-btn{flex:1;padding:10px 6px;border:none;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.nav-btn .icon{font-size:16px}
+.nav-btn.active{background:var(--pink);color:#fff}
+.nav-btn:not(.active){background:transparent;color:var(--muted)}
+
+.nav-spacer{height:calc(var(--safe-top) + 64px)}
+.screen{display:none;position:fixed;top:0;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--safe-bot) + 20px);}
+.screen.active{display:block}
+.screen-content{padding:0 16px 16px}
+
+.screen-header{display:flex;align-items:center;gap:10px;padding:20px 16px 12px;}
+.screen-header h1{font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:var(--text)}
+.header-emoji{font-size:28px}
+
+.form-card{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);padding:18px;margin-bottom:12px;}
+.label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=text]{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-family:'Nunito',sans-serif;font-size:15px;color:var(--text);background:var(--bg);outline:none;transition:border-color .2s;}
+input[type=text]:focus{border-color:var(--pink)}
+
+/* Photo picker */
+.photo-picker{width:100%;height:150px;border:2px dashed var(--border);border-radius:var(--radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:border-color .2s;background:var(--bg);position:relative;overflow:hidden;margin-bottom:0;}
+.photo-picker:active{border-color:var(--pink)}
+.picker-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--radius-sm) - 2px);}
+.picker-overlay{position:absolute;inset:0;background:rgba(0,0,0,.38);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:calc(var(--radius-sm) - 2px);}
+.picker-label{font-size:13px;font-weight:700;color:var(--muted)}
+.picker-icon{font-size:30px}
+.picker-change{font-size:12px;font-weight:700;color:#fff}
+input[type=file]{display:none}
+
+.ing-row{display:flex;gap:8px;margin-bottom:10px}
+.ing-row input{flex:1}
+.btn-sm{padding:10px 14px;border:none;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s;background:var(--teal-l);color:var(--teal-d);}
+.btn-sm:active{transform:scale(.96)}
+
+.tags-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:0}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--purple-l);color:var(--purple-d);font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;animation:popIn .15s ease;}
+@keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.tag .x{opacity:.6;font-size:14px;line-height:1}
+
+.btn-main{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .15s;background:linear-gradient(135deg,var(--pink),var(--coral));color:#fff;box-shadow:0 4px 15px rgba(244,114,182,.35);}
+.btn-main:active{transform:scale(.97)}
+
+/* Recipe cards */
+.recipe-list{display:flex;flex-direction:column;gap:10px}
+.recipe-card{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);cursor:pointer;transition:all .2s;overflow:hidden;animation:slideIn .2s ease;}
+@keyframes slideIn{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.recipe-card.selected{border-color:var(--pink);border-width:2px}
+.card-photo{width:100%;height:120px;object-fit:cover;display:block;}
+.card-photo-placeholder{width:100%;height:70px;background:linear-gradient(135deg,var(--pink-l),var(--purple-l));display:flex;align-items:center;justify-content:center;font-size:28px;}
+.card-body{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--card);}
+.recipe-card.selected .card-body{background:var(--pink-l)}
+.check-circle{width:24px;height:24px;border-radius:50%;flex-shrink:0;margin-top:1px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:13px;}
+.recipe-card.selected .check-circle{background:var(--pink);border-color:var(--pink);color:#fff}
+.card-info{flex:1;min-width:0}
+.card-name{font-size:16px;font-weight:800;color:var(--text);margin-bottom:3px}
+.card-count{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.card-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:2px;flex-shrink:0}
+.del:active{color:var(--coral-d)}
+
+.empty{text-align:center;padding:48px 20px;background:var(--card);border-radius:var(--radius);border:1.5px dashed var(--border);}
+.empty-emoji{font-size:40px;margin-bottom:10px}
+.empty p{color:var(--muted);font-size:14px;font-weight:600;line-height:1.5}
+
+/* Shopping */
+.sel-badge{background:var(--pink);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;}
+.shop-group{margin-bottom:18px}
+.shop-group-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.shop-thumb{width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0;}
+.shop-thumb-placeholder{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.g0 .shop-thumb-placeholder{background:var(--pink-l)}
+.g1 .shop-thumb-placeholder{background:var(--teal-l)}
+.g2 .shop-thumb-placeholder{background:var(--purple-l)}
+.group-title{font-size:14px;font-weight:800;color:var(--text);}
+.ing-line{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.g0 .dot{background:var(--pink)}
+.g1 .dot{background:var(--teal)}
+.g2 .dot{background:var(--purple)}
+
+.no-sel{text-align:center;padding:48px 20px;background:var(--card);border-radius:var(--radius);border:1.5px dashed var(--border);}
+.no-sel-emoji{font-size:40px;margin-bottom:10px}
+.no-sel p{color:var(--muted);font-size:14px;font-weight:600;line-height:1.5}
+
+.btn-dl{position:fixed;bottom:calc(var(--safe-bot) + 20px);left:16px;right:16px;padding:16px;border:none;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .15s;z-index:50;background:linear-gradient(135deg,var(--teal),#06b6d4);color:#fff;box-shadow:0 4px 20px rgba(45,212,191,.4);}
+.btn-dl:disabled{opacity:.4;box-shadow:none}
+.btn-dl:active{transform:scale(.97)}
+.shop-spacer{height:80px}
+
+.toast{position:fixed;bottom:calc(var(--safe-bot) + 90px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;font-size:13px;font-weight:700;padding:10px 20px;border-radius:20px;opacity:0;transition:all .3s;z-index:200;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* Detail modal */
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:300;background:rgba(30,27,46,.55);align-items:flex-end;justify-content:center;}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--card);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-height:88vh;overflow-y:auto;animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-photo{width:100%;height:220px;object-fit:cover;display:block;}
+.modal-photo-ph{width:100%;height:140px;background:linear-gradient(135deg,var(--pink-l),var(--purple-l));display:flex;align-items:center;justify-content:center;font-size:52px;}
+.modal-hdr{position:relative;}
+.modal-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.42);border:none;cursor:pointer;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;}
+.modal-body{padding:20px}
+.modal-name{font-family:'Fraunces',serif;font-size:23px;font-weight:700;margin-bottom:3px}
+.modal-count{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:14px}
+.modal-ing{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:15px;font-weight:600;}
+.modal-dot{width:8px;height:8px;border-radius:50%;background:var(--pink);flex-shrink:0}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="goto('add')" id="btn-add"><span class="icon">✏️</span> Nouvelle</button>
+    <button class="nav-btn" onclick="goto('list')" id="btn-list"><span class="icon">📖</span> Recettes</button>
+    <button class="nav-btn" onclick="goto('shop')" id="btn-shop"><span class="icon">🛒</span> Courses</button>
+  </div>
+</nav>
+
+<!-- ADD -->
+<div class="screen active" id="screen-add">
+  <div class="nav-spacer"></div>
+  <div class="screen-header"><span class="header-emoji">✨</span><h1>Nouvelle recette</h1></div>
+  <div class="screen-content">
+    <div class="form-card">
+      <p class="label">Photo</p>
+      <div class="photo-picker" id="photo-picker" onclick="document.getElementById('photo-file').click()">
+        <span class="picker-icon" id="picker-icon">📸</span>
+        <span class="picker-label" id="picker-label">Appuyer pour ajouter une photo</span>
+        <input type="file" id="photo-file" accept="image/*" onchange="onPhoto(event)">
+      </div>
+      <div class="divider"></div>
+      <p class="label">Nom de la recette</p>
+      <input type="text" id="rname" placeholder="Ex : Tarte au citron…" style="margin-bottom:14px">
+      <div class="divider"></div>
+      <p class="label" style="margin-top:14px">Ingrédients</p>
+      <div class="tags-wrap" id="tags"></div>
+      <div class="ing-row">
+        <input type="text" id="ing" placeholder="Ajouter un ingrédient…">
+        <button class="btn-sm" onclick="addIng()">+ Ajouter</button>
+      </div>
+    </div>
+    <button class="btn-main" onclick="save()">Enregistrer la recette 🎉</button>
+  </div>
+</div>
+
+<!-- LIST -->
+<div class="screen" id="screen-list">
+  <div class="nav-spacer"></div>
+  <div class="screen-header"><span class="header-emoji">📖</span><h1>Mes recettes</h1></div>
+  <div class="screen-content">
+    <p style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px">Appuie pour voir · Coche pour la liste de courses (max 3)</p>
+    <div class="recipe-list" id="rlist"></div>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div class="screen" id="screen-shop">
+  <div class="nav-spacer"></div>
+  <div class="screen-header" style="justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px"><span class="header-emoji">🛒</span><h1>Courses</h1></div>
+    <span class="sel-badge" id="sel-cnt">0/3</span>
+  </div>
+  <div class="screen-content" id="shop-content"></div>
+  <div class="shop-spacer"></div>
+  <button class="btn-dl" id="btn-dl" onclick="download()" disabled>⬇️ Télécharger la liste</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-hdr" id="modal-hdr"></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let recipes = JSON.parse(localStorage.getItem('rcp_v3') || '[]');
+let selected = JSON.parse(localStorage.getItem('rcp_sel') || '[]');
+let pending = [];
+let pendingPhoto = null;
+
+function saveData(){
+  localStorage.setItem('rcp_v3', JSON.stringify(recipes));
+  localStorage.setItem('rcp_sel', JSON.stringify(selected));
+}
+
+function goto(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('screen-'+s).classList.add('active');
+  document.getElementById('btn-'+s).classList.add('active');
+  if(s==='list') renderList();
+  if(s==='shop') renderShop();
+}
+
+function onPhoto(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => compress(ev.target.result, 900, 0.78, b64 => {
+    pendingPhoto = b64;
+    const p = document.getElementById('photo-picker');
+    let img = p.querySelector('img.picker-bg');
+    if(!img){ img = document.createElement('img'); img.className='picker-bg'; p.prepend(img); }
+    img.src = b64;
+    let ov = p.querySelector('.picker-overlay');
+    if(!ov){ ov = document.createElement('div'); ov.className='picker-overlay'; ov.innerHTML='<span style="font-size:22px">📸</span><span class="picker-change">Changer la photo</span>'; p.appendChild(ov); }
+    document.getElementById('picker-icon').style.display='none';
+    document.getElementById('picker-label').style.display='none';
+  });
+  reader.readAsDataURL(file);
+}
+
+function compress(src, maxW, q, cb){
+  const img = new Image();
+  img.onload = () => {
+    const ratio = Math.min(1, maxW/img.width);
+    const c = document.createElement('canvas');
+    c.width = img.width*ratio; c.height = img.height*ratio;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    cb(c.toDataURL('image/jpeg', q));
+  };
+  img.src = src;
+}
+
+function clearPhotoForm(){
+  pendingPhoto = null;
+  const p = document.getElementById('photo-picker');
+  const img = p.querySelector('img.picker-bg'); if(img) img.remove();
+  const ov = p.querySelector('.picker-overlay'); if(ov) ov.remove();
+  document.getElementById('picker-icon').style.display='';
+  document.getElementById('picker-label').style.display='';
+  document.getElementById('photo-file').value='';
+}
+
+function addIng(){
+  const inp = document.getElementById('ing');
+  const v = inp.value.trim(); if(!v) return;
+  pending.push(v); inp.value=''; renderTags(); inp.focus();
+}
+
+document.getElementById('ing').addEventListener('keydown', e=>{ if(e.key==='Enter'){e.preventDefault();addIng();} });
+
+function renderTags(){
+  document.getElementById('tags').innerHTML = pending.map((t,i)=>
+    `<button class="tag" onclick="rmIng(${i})">${esc(t)} <span class="x">×</span></button>`
+  ).join('');
+}
+function rmIng(i){ pending.splice(i,1); renderTags(); }
+
+function save(){
+  const name = document.getElementById('rname').value.trim();
+  if(!name){ showToast('Donne un nom à ta recette 😊'); return; }
+  if(!pending.length){ showToast('Ajoute au moins un ingrédient 🥕'); return; }
+  recipes.push({id:Date.now(), name, ingredients:[...pending], photo:pendingPhoto});
+  saveData();
+  document.getElementById('rname').value='';
+  pending=[]; renderTags(); clearPhotoForm();
+  showToast('Recette enregistrée ! 🎉');
+  setTimeout(()=>goto('list'),600);
+}
+
+function renderList(){
+  const el = document.getElementById('rlist');
+  if(!recipes.length){
+    el.innerHTML=`<div class="empty"><div class="empty-emoji">🍽️</div><p>Aucune recette encore.<br>Crée ta première recette !</p></div>`;
+    return;
+  }
+  el.innerHTML = recipes.map(r=>{
+    const on = selected.includes(r.id);
+    const ph = r.photo
+      ? `<img class="card-photo" src="${r.photo}" alt="${esc(r.name)}">`
+      : `<div class="card-photo-placeholder">🍽️</div>`;
+    return `<div class="recipe-card ${on?'selected':''}" onclick="openDetail(${r.id})">
+      ${ph}
+      <div class="card-body">
+        <div class="check-circle" onclick="event.stopPropagation();toggle(${r.id})">${on?'✓':''}</div>
+        <div class="card-info">
+          <div class="card-name">${esc(r.name)}</div>
+          <div class="card-count">${r.ingredients.length} ingrédient${r.ingredients.length>1?'s':''}</div>
+          <div class="card-preview">${r.ingredients.map(esc).join(' · ')}</div>
+        </div>
+        <button class="del" onclick="event.stopPropagation();delRecipe(${r.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggle(id){
+  if(selected.includes(id)) selected=selected.filter(x=>x!==id);
+  else{ if(selected.length>=3){ showToast('Maximum 3 recettes 😉'); return; } selected.push(id); }
+  saveData(); renderList();
+}
+
+function delRecipe(id){
+  recipes=recipes.filter(r=>r.id!==id);
+  selected=selected.filter(x=>x!==id);
+  saveData(); renderList();
+}
+
+function openDetail(id){
+  const r = recipes.find(x=>x.id===id); if(!r) return;
+  const on = selected.includes(id);
+  document.getElementById('modal-hdr').innerHTML = r.photo
+    ? `<img class="modal-photo" src="${r.photo}" alt="${esc(r.name)}"><button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>`
+    : `<div class="modal-photo-ph">🍽️</div><button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-name">${esc(r.name)}</div>
+    <div class="modal-count">${r.ingredients.length} ingrédient${r.ingredients.length>1?'s':''}</div>
+    ${r.ingredients.map(i=>`<div class="modal-ing"><span class="modal-dot"></span>${esc(i)}</div>`).join('')}
+    <div style="height:16px"></div>
+    <button class="btn-main" onclick="toggle(${id});document.getElementById('modal').classList.remove('open')" style="${on?'background:#e5e7eb;color:var(--muted);box-shadow:none':''}">
+      ${on ? '✓ Retirer de la liste' : '+ Ajouter à la liste de courses'}
+    </button>
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e){ if(e.target===document.getElementById('modal')) document.getElementById('modal').classList.remove('open'); }
+
+function renderShop(){
+  const sel = recipes.filter(r=>selected.includes(r.id));
+  document.getElementById('sel-cnt').textContent = sel.length+'/3';
+  document.getElementById('btn-dl').disabled = !sel.length;
+  const content = document.getElementById('shop-content');
+  if(!sel.length){
+    content.innerHTML=`<div class="no-sel"><div class="no-sel-emoji">🧺</div><p>Sélectionne des recettes dans<br>l'onglet Recettes pour générer<br>ta liste de courses !</p></div>`;
+    return;
+  }
+  content.innerHTML = sel.map((r,i)=>{
+    const th = r.photo
+      ? `<img class="shop-thumb" src="${r.photo}" alt="${esc(r.name)}">`
+      : `<div class="shop-thumb-placeholder">🍽️</div>`;
+    return `<div class="shop-group g${i}">
+      <div class="shop-group-header">${th}<div class="group-title">${esc(r.name)}</div></div>
+      ${r.ingredients.map(ing=>`<div class="ing-line"><span class="dot"></span>${esc(ing)}</div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function download(){
+  const sel = recipes.filter(r=>selected.includes(r.id)); if(!sel.length) return;
+  let txt = '🛒 MA LISTE DE COURSES\n'+'─'.repeat(28)+'\n\n';
+  sel.forEach(r=>{ txt+=`📍 ${r.name.toUpperCase()}\n`; r.ingredients.forEach(i=>{ txt+=`  • ${i}\n`; }); txt+='\n'; });
+  txt+=`Générée le ${new Date().toLocaleDateString('fr-FR')}`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  a.download='liste-de-courses.txt'; a.click();
+  showToast('Liste téléchargée ! ✅');
+}
+
+function esc(s){ const d=document.createElement('div');d.textContent=s;return d.innerHTML; }
+function showToast(msg){ const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200); }
+
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
